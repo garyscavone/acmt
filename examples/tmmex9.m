@@ -29,26 +29,26 @@ end
 
 % Do TMM calculations for unflanged end condition. Start with the default
 % unflanged approximation 'dalmont'
-ZinUfDalmont = tmm( boreData, holeData, endType, f, lossy, T ); 
+ZinUfSilva = tmm( boreData, holeData, endType, f, lossy, T ); 
 
 % Use the radiation function to access other approximations
 rEnd = boreData(2, end);    % Grab radius at end from boreData
-ZlCausse = radiation(rEnd, f, T, 'causse');
-ZlLs = radiation(rEnd, f, T, 'unflanged'); % Levine & Schwinger
+ZlCausse = radiation(rEnd, f, T, 'unflanged-causse');
+ZlDalmont = radiation(rEnd, f, T, 'unflanged-dalmont');
 
 % Call tmm with vector of load impedance
 ZinUfCausse = tmm( boreData, holeData, ZlCausse, f, lossy, T );
-ZinUfLs = tmm( boreData, holeData, ZlLs, f, lossy, T );
+ZinUfDalmont = tmm( boreData, holeData, ZlDalmont, f, lossy, T );
 
 % Plot results
 figure(2)
-plot( f, 20*log10(abs(ZinUfDalmont)), 'b-', ...
+plot( f, 20*log10(abs(ZinUfSilva)), 'b-', ...
       f, 20*log10(abs(ZinUfCausse)), 'r--', ...
-      f, 20*log10(abs(ZinUfLs)), 'g:', ...
+      f, 20*log10(abs(ZinUfDalmont)), 'g:', ...
       'LineWidth', 2 );
 ylabel('20*log10(|Impedance|)')
 xlabel('Frequency (Hz)')
 ylim([-100 100])
 grid
 title('Input Impedance of 60 cm pipe (Z_L based on different unflanged approximations)')
-legend('Unflanged Dalmont', 'Unflanged Causse', 'Unflanged Levine & Schwinger');
+legend('Unflanged Silva', 'Unflanged Causse', 'Unflanged Dalmont');

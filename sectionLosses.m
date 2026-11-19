@@ -1,18 +1,21 @@
-function [G, Zc] = sectionLosses( r1, r2, L, f, T, lossType, RH, CO2, P0 )
+function [G, Zc] = sectionLosses( r1, r2, L, f, T, lossType, RH, CO2, P0, S )
 % SECTIONLOSSES: Compute the lossy complex wave propagation variable and
 % characteristic impedance for a waveguide section.
 %
-% [G, ZC] = SECTIONLOSSES( R1, R2, L, F, T, LOSSYPE, RH, CO2, P0 ) computes
-% the wave propagation variable GAMMA and the complex characteristic
-% impedance ZC for given frequency values F in a cylindrical, conical or
-% tonehole waveguide section of input radius R1, output radius R2 and
-% length L. For cylindrical sections, R1 = R2. If the temperature T is not
-% specified, a default value of 20 C is assumed. Other optional parameter
-% default values are: relative humidity RH (50%), carbon dioxide (0.042%),
-% atmospheric pressure P0 (101325 Pascals). If parameter LOSSTYPE = 0,
-% losses will be ignored. Otherwise, classical and molecular air losses are
-% included, as well as various boundary layer loss approximations, with
-% increasing accuracy as given by LOSSTYPE (default = 1):
+% [G, ZC] = SECTIONLOSSES( R1, R2, L, F, T, LOSSYPE, RH, CO2, P0, S )
+% computes the wave propagation variable GAMMA and the complex
+% characteristic impedance ZC for given frequency values F in a
+% cylindrical, conical or tonehole waveguide section of input radius R1,
+% output radius R2 and length L. For cylindrical sections, R1 = R2. If the
+% temperature T is not specified, a default value of 20 C is assumed. Other
+% optional parameter default values are: relative humidity RH (50%), carbon
+% dioxide (0.042%), atmospheric pressure P0 (101325 Pascals). The optional
+% parameter S specifies the surface area at the section input. By default,
+% S will be set to pi * r1^2, but a spherical cap area can be specified for
+% spherical-wave calculations. If parameter LOSSTYPE = 0, losses will be
+% ignored. Otherwise, classical and molecular air losses are included, as
+% well as various boundary layer loss approximations, with increasing
+% accuracy as given by LOSSTYPE (default = 1):
 %
 %   1 - "Standard" TMM boundary layer losses from [1], [2], [3].
 %       Zeroth/First order approximations.
@@ -25,7 +28,7 @@ function [G, Zc] = sectionLosses( r1, r2, L, f, T, lossType, RH, CO2, P0 )
 % will change based on the maximum Stokes number, rv = R*sqrt(k/lv). If
 % max(rv) < 1 then the narrow pipe approximation will be used.
 %
-% by Champ Darabundit and Gary Scavone, McGill University, 2023-2024.
+% by Champ Darabundit and Gary Scavone, McGill University, 2023-2026.
 %
 % References:
 %
@@ -47,7 +50,7 @@ function [G, Zc] = sectionLosses( r1, r2, L, f, T, lossType, RH, CO2, P0 )
 % 5. A. Chaigne and J. Kergomard (2016), "Acoustics of music instruments."
 %       Springer-Verlag.
 
-if nargin < 4 || nargin > 8
+if nargin < 4 || nargin > 9
   error( 'sectionLosses: Invalid number of arguments.');
 end
 if ~isvector(f)
@@ -68,14 +71,18 @@ end
 if ~exist( 'P0', 'var')
   P0 = 101325;    % atmospheric pressure at sea level in Pascals
 end
+if ~exist( 'S', 'var')
+  S = pi*r1*r1;
+end
 if lossType > 3 || mod(lossType, 1) ~= 0
   error('sectionLosses: lossType must be an integer between 0 and 3')
 end
 
 [c, rho, gamma, lv, Pr] = thermoConstants( T, RH, CO2 );
 k = 2 * pi * f / c;
-Zc = rho * c / ( pi * r1 * r2 );
+Zc = rho * c / S;
 
+% add definition of S here (but do we 
 if r1 == r2 % cylindrical or tonehole section
   req = r1;
 else % conic section
@@ -104,7 +111,6 @@ elseif lossType == 2
   lt = lv/Pr;
   rv = req*sqrt(abs(k/lv));
   rt = req*sqrt(abs(k/lt));
-  S = pi*r1*r2;
   w = k.*c;
   if max(rv) < 1  % narrow pipe, this condition could be changed ...
     Zv = (rho*c/S).*(8*lv)./req^2.*(1 + (1/6).*1j.*rv.^2);
@@ -121,7 +127,6 @@ elseif lossType == 3
   lt = lv/Pr;
   kv = ((1 - 1j)/sqrt(2))*sqrt(k/lv);
   kt = ((1 - 1j)/sqrt(2))*sqrt(k/lt);
-  S = pi*r1*r2;
   w = k.*c;
   % Compute Bessel functions with scaling in case of overflow
   J1v = besselj(1, kv.*req, 1); % J1v = J1v./ exp(-abs(imag(kv.*req)));

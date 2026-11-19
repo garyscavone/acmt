@@ -1,14 +1,16 @@
-function Zin = tmm( boreData, holeData, endType, f, lossType, T, b, RH, CO2 )
+function Zin = tmm( boreData, holeData, endType, f, lossType, T, b, RH, CO2, spherical )
 % TMM: Compute the normalized input impedance of a system using the
 %      transfer matrix method.
 %
-% ZIN = TMM( BOREDATA, HOLEDATA, ENDTYPE, F, LOSSTYPE, T, B, RH, CO2 )
+% ZIN = TMM( BOREDATA, HOLEDATA, ENDTYPE, F, LOSSTYPE, T, B, RH, CO2, SPHERICAL )
 % returns the input impedance of a system defined by BOREDATA and HOLEDATA,
 % normalized by the characteristic impedance at the input, at frequencies
 % specified in the 1D vector F, given an optional air temperature T in
 % degrees Celsius (default = 20 C), an optional relative humidity RH
 % (default = 50%) and an optional carbon dioxide percentage CO2 (default =
-% 0.042%).
+% 0.042%). By default, computations for conical segments assume spherical
+% waves but if the optional parameter SPHERICAL = false, a plane-wave model
+% is used.
 % 
 % The parameter ENDTYPE can either specify a particular bore end case
 % number [0 = rigidly closed; 1 = unflanged open; 2 = flanged open; 3 =
@@ -43,7 +45,7 @@ function Zin = tmm( boreData, holeData, endType, f, lossType, T, b, RH, CO2 )
 % Initially by Gary P. Scavone, McGill University, 2013-2024, updates
 % provided by Champ Darabundit, 2026.
 
-if nargin < 4 || nargin > 9
+if nargin < 4 || nargin > 10
   error( 'tmm: Invalid number of arguments.');
 end
 if ~isvector(f)
@@ -72,6 +74,9 @@ if ~exist( 'RH', 'var') || isempty(RH)
 end
 if ~exist( 'CO2', 'var') || isempty(CO2)
   CO2 = 0.042; % percent
+end
+if ~exist( 'spherical', 'var')
+  spherical = true;
 end
 if ~exist( 'lossType', 'var')
   lossType = 1;
@@ -136,7 +141,13 @@ end
 
 for n = length(L):-1:1
   if L(n) > eps
-    [Gamma, Zc] = sectionLosses( ra(n), ra(n+1), L(n), f, T, lossType, RH, CO2 );
+    S = pi * ra(n) * ra(n);
+    if ra(n) ~= ra(n+1) && spherical
+      l = L(n);
+      L(n) = sqrt(L(n)^2 + (ra(n+1) - ra(n)^2));
+      S = 2 * pi * ra(n) * ra(n) / (1 + l/L(n));
+    end
+    [Gamma, Zc] = sectionLosses( ra(n), ra(n+1), L(n), f, T, lossType, RH, CO2, S );
     [A, B, C, D] = tmmCylCone( ra(n), ra(n+1), L(n), Gamma, Zc );
     if Zl == 0
       Zl = B ./ D;

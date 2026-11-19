@@ -9,7 +9,7 @@ function [Zr, R] = radiation( a, f, T, type, b, RH, CO2 )
 %      approximation provided in [5]. Other unflanged options include: a
 %      causal unflanged solution by Silva ('unflanged-silva-causal'),
 %      approximate solutions by Dalmont [1] ('unflanged-dalmont') and
-%      Causse [2] ('unflanged-causse-') and a computationally expensive
+%      Causse [2] ('unflanged-causse') and a computationally expensive
 %      numerical integration of a solution from [3]
 %      ('unflanged-ls-integration'). Infinite flanged tube options include:
 %      causal and noncausal formulae provided by Silva [5]

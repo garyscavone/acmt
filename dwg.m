@@ -1,7 +1,7 @@
 classdef dwg  < handle  
   % DWG: This file implements a Matlab class to create digital waveguide
   %      models of acoustic air columns. The modeling is based on pressure
-  %      traveling-wave propagation and scatttering.
+  %      traveling-wave propagation and scattering.
   % 
   %      Inputs to the model, passed using the processInput() function, are
   %      always assumed to be traveling-wave pressure values in the
@@ -344,9 +344,9 @@ classdef dwg  < handle
       end
       obj.outEndType = endType;
       if endType < 2, return; end
-      type = 'unflanged';
+      type = 'unflanged-silva-noncausal';
       if endType == 3
-        type = 'flanged';
+        type = 'flanged-silva-noncausal';
       end
       [B, A] = dwgRadiation(obj.radii{end}(end), obj.fs, nB, nA, obj.T, type, obj.doPlot);
       obj.outEndFilter{1} = B;
