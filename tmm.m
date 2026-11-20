@@ -144,7 +144,7 @@ for n = length(L):-1:1
     S = pi * ra(n) * ra(n);
     if ra(n) ~= ra(n+1) && spherical
       l = L(n);
-      L(n) = sqrt(L(n)^2 + (ra(n+1) - ra(n)^2));
+      L(n) = sqrt(L(n)^2 + (ra(n+1) - ra(n))^2);
       S = 2 * pi * ra(n) * ra(n) / (1 + l/L(n));
     end
     [Gamma, Zc] = sectionLosses( ra(n), ra(n+1), L(n), f, T, lossType, RH, CO2, S );
