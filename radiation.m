@@ -27,7 +27,7 @@ function [Zr, R] = radiation( a, f, T, type, b, RH, CO2 )
 %
 % References:
 %
-% 1. J. Dalmont and C.J. Nederveen, "Radiation impedance of tubes with
+% 1. J. Dalmont, C.J. Nederveen and N. Joly, "Radiation impedance of tubes with
 %      different flanges: numerical and experimental investigations,"
 %      Journal of Sound and Vibration,  Vol. 244, pp. 505-534, 2001.
 %
