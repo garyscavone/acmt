@@ -67,7 +67,7 @@ if ~exist( 'T', 'var') || isempty(T)
   T = 20;
 end
 if ~exist( 'type', 'var') || isempty(type)
-  type = 'dalmont';
+  type = 'unflanged-silva-noncausal';
 end
 if strcmp( type, 'thickpipe' ) && nargin < 5
   error( 'radiation: b is a required parameter for thickpipe type.' );
