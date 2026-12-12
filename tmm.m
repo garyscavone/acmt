@@ -147,7 +147,7 @@ for n = length(L):-1:1
       L(n) = sqrt(L(n)^2 + (ra(n+1) - ra(n))^2);
       S = 2 * pi * ra(n) * ra(n) / (1 + l/L(n));
     end
-    [Gamma, Zc] = sectionLosses( ra(n), ra(n+1), L(n), f, T, lossType, RH, CO2, S );
+    [Gamma, Zc] = sectionLosses( ra(n), ra(n+1), L(n), f, T, lossType, RH, CO2, [], S );
     [A, B, C, D] = tmmCylCone( ra(n), ra(n+1), L(n), Gamma, Zc );
     if Zl == 0
       Zl = B ./ D;

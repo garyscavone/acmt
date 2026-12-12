@@ -68,7 +68,7 @@ end
 if ~exist( 'CO2', 'var') || isempty(CO2)
   CO2 = 0.042; % percent
 end
-if ~exist( 'P0', 'var')
+if ~exist( 'P0', 'var') || isempty(P0)
   P0 = 101325;    % atmospheric pressure at sea level in Pascals
 end
 if ~exist( 'S', 'var')
