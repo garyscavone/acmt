@@ -50,7 +50,7 @@ function [G, Zc] = sectionLosses( r1, r2, L, f, T, lossType, RH, CO2, P0, S )
 % 5. A. Chaigne and J. Kergomard (2016), "Acoustics of music instruments."
 %       Springer-Verlag.
 
-if nargin < 4 || nargin > 9
+if nargin < 4 || nargin > 10
   error( 'sectionLosses: Invalid number of arguments.');
 end
 if ~isvector(f)
